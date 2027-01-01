@@ -1485,7 +1485,7 @@ struct AIView: View {
                             Spacer()
                         }
                     }.padding(6)
-                } label: { Label("API 配置（只保存在本机，不打包进 EXE，不上传）", systemImage: "key") }
+                } label: { Label("API 配置（保存在本机偏好设置，测试连接时会发送 API Key）", systemImage: "key") }
 
                 HStack(spacing: 8) {
                     Text("需求").frame(width: 44, alignment: .leading)

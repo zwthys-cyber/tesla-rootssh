@@ -49,9 +49,9 @@ internal static class PageAI
         }
 
         var h1 = Ui.H1("AI 帮改"); h1.Location = new Point(20, y); Add(h1); y += 36;
-        var sub = Ui.Sub1("用你自己的 OpenAI 兼容 API 中转。AI 只从内置候选里选可改项，写入仍走车机 sdv，并回读校验。"); sub.Location = new Point(20, y); Add(sub); y += 30;
+        var sub = Ui.Sub1("在本地匹配配置候选，可单独测试 OpenAI 兼容 API。"); sub.Location = new Point(20, y); Add(sub); y += 30;
 
-        Lbl("API 配置（只保存在本机，不打包进 EXE，不上传）", 20, y, true); y += 24;
+        Lbl("API 配置（测试连接时会向所填服务发送 API Key）", 20, y, true); y += 24;
         Lbl("中转地址", 24, y + 4); var baseBox = new TextBox { Location = new Point(100, y), Width = 600, Text = "https://你的中转/v1" }; Add(baseBox); y += 30;
         Lbl("API Key", 24, y + 4); var keyBox = new TextBox { Location = new Point(100, y), Width = 600, Text = "" }; Add(keyBox); y += 30;
         Lbl("模型", 24, y + 4); var modelBox = new TextBox { Location = new Point(100, y), Width = 600, Text = "" }; Add(modelBox); y += 34;
