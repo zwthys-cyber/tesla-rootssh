@@ -1,0 +1,96 @@
+name: Tesla RootSSH CI (Tests, Windows & macOS Builds)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Python Regression Tests & Script Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Syntax Check Python & Shell Scripts
+        run: |
+          set -euo pipefail
+          python3 -m py_compile mac/*.py win/scripts/*.py tests/*.py
+          while IFS= read -r sh; do
+            bash -n "$sh"
+            echo "BASH_OK: $sh"
+          done < <(find . -name '*.sh' -not -path './.git/*' | sort)
+
+      - name: Run Regression Test Suite
+        run: python3 -m unittest discover -s tests -v
+
+  build-windows:
+    name: Build Windows x64 Client (.NET 10)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish WinForms Client (self-contained win-x64)
+        working-directory: win
+        run: dotnet publish TeslaRootSSH.csproj -c Release -r win-x64 -p:EnableWindowsTargeting=true -p:SelfContained=true
+
+      - name: Verify Output
+        shell: pwsh
+        run: |
+          $pub = "win/bin/Release/net10.0-windows/win-x64/publish"
+          if (!(Test-Path "$pub/TeslaRootSSH.exe")) { throw "Missing TeslaRootSSH.exe" }
+          Get-ChildItem $pub | Select-Object Name, Length
+
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TeslaRootSSH-win-x64
+          path: win/bin/Release/net10.0-windows/win-x64/publish/
+
+  build-macos:
+    name: Build macOS Universal App (SwiftUI, arm64 + x86_64)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build RootSSH.app (Universal, min macOS 13.0)
+        working-directory: mac
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv
+          .venv/bin/pip install -q asyncssh==2.21.1
+          sh build.sh
+
+      - name: Verify App Bundle
+        run: |
+          set -euo pipefail
+          BIN=mac/app/RootSSH.app/Contents/MacOS/RootSSH
+          file "$BIN"
+          lipo -info "$BIN"
+          codesign --verify --verbose=2 mac/app/RootSSH.app
+
+      - name: Package App Bundle
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          tar -czf dist/TeslaRootSSH-macos-universal.tar.gz -C mac/app RootSSH.app
+          ls -lh dist/
+
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TeslaRootSSH-macos-universal
+          path: dist/TeslaRootSSH-macos-universal.tar.gz
