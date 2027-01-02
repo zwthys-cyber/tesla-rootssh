@@ -13,7 +13,9 @@ Windows 版（C# / .NET 10 WinForms）与 macOS 版（SwiftUI）功能与中文�
 
 ## 来源与版本
 
-本仓库 fork 自 [SZK01010101010101/tesla-rootssh](https://github.com/SZK01010101010101/tesla-rootssh)。源码基线是上游 [v1.1.14](https://github.com/SZK01010101010101/tesla-rootssh/releases/tag/v1.1.14)（`4055882`）。上游发布页提供该版本的变更记录。本 fork 暂无独立发布，客户端显示的版本号用于标识源码基线。
+本仓库 fork 自 [SZK01010101010101/tesla-rootssh](https://github.com/SZK01010101010101/tesla-rootssh)。源码基线是上游 [v1.1.14](https://github.com/SZK01010101010101/tesla-rootssh/releases/tag/v1.1.14)（`4055882`）。上游发布页提供该版本的变更记录。本 fork 已发布 `v1.1.14`，该标签对应 fork 提交 `4309a4b`。客户端显示的版本号仍对应上游源码基线。
+
+[PlaidBox](https://github.com/zwthys-cyber/PlaidBox) 是另一个项目，提供车机应用商店。[PlaidBox-Apps](https://github.com/zwthys-cyber/PlaidBox-Apps) 提供应用源码。PlaidBox 文档要求获准的车机访问权限，该权限由特斯拉的研究者授权流程决定。
 
 仓库未附项目许可证。公开源码不代表已取得修改或再分发的许可，分发前请核实上游和所包含第三方材料的授权。
 
