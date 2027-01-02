@@ -3,6 +3,7 @@ name: Tesla RootSSH CI (Tests, Windows & macOS Builds)
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -94,3 +95,54 @@ jobs:
         with:
           name: TeslaRootSSH-macos-universal
           path: dist/TeslaRootSSH-macos-universal.tar.gz
+
+  publish-release:
+    name: Publish GitHub Release (tag v*)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [tests, build-windows, build-macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: TeslaRootSSH-win-x64
+          path: release/win
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: TeslaRootSSH-macos-universal
+          path: release/mac
+
+      - name: Package Release Assets & Checksums
+        run: |
+          set -euo pipefail
+          cd release
+          test -f win/TeslaRootSSH.exe
+          test -f mac/TeslaRootSSH-macos-universal.tar.gz
+          mkdir -p stage
+          mv win "stage/TeslaRootSSH-win-x64"
+          (cd stage && zip -qr "../TeslaRootSSH-win-x64-${GITHUB_REF_NAME}.zip" TeslaRootSSH-win-x64)
+          mv mac/TeslaRootSSH-macos-universal.tar.gz ./TeslaRootSSH-macos-universal.tar.gz
+          sha256sum "TeslaRootSSH-win-x64-${GITHUB_REF_NAME}.zip" > "TeslaRootSSH-win-x64-${GITHUB_REF_NAME}.zip.sha256"
+          sha256sum TeslaRootSSH-macos-universal.tar.gz > TeslaRootSSH-macos-universal.tar.gz.sha256
+          ls -lh *.zip *.tar.gz *.sha256
+
+      - name: Create or Update GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Tesla RootSSH ${{ github.ref_name }} (Windows x64 + macOS Universal)
+          generate_release_notes: true
+          body: |
+            Tesla Root SSH 双平台客户端构建产物（由 GitHub Actions 自动编译）。
+
+            - **Windows x64**：解压整个文件夹后运行 `TeslaRootSSH-win-x64\TeslaRootSSH.exe`，需保留同目录全部 DLL。
+            - **macOS Universal**（arm64 + x86_64，最低 macOS 13.0）：解压得到 `RootSSH.app` 拖入“应用程序”。
+            - 校验文件 `*.sha256` 对应同名压缩包的 SHA-256。
+            - 本项目仅供本人拥有或已获官方授权的车辆安全研究与自用调试；仓库未附许可证，上游及第三方材料授权请自行核实。
+          files: |
+            release/TeslaRootSSH-win-x64-*.zip
+            release/TeslaRootSSH-win-x64-*.zip.sha256
+            release/TeslaRootSSH-macos-universal.tar.gz
+            release/TeslaRootSSH-macos-universal.tar.gz.sha256
